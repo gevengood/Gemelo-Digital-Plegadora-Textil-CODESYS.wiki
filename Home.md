@@ -62,4 +62,4 @@ flowchart LR
 * En **[HMI Vista Frontal y Gemelo Digital](3.-HMI-Vista-Frontal-y-Gemelo-Digital)** se detallan los enlaces de botones, animaciones y lecturas en tiempo real dentro de `Visualization`.
 * En **[Firmware Arduino UNO](4.-Firmware-Arduino-UNO-Teclado-y-LCD)** se encuentra el código completo del nodo de teclado `4x4` y pantalla `LCD 16x2`.
 
-![Guía y arquitectura del HMI Vista Frontal en CODESYS](images/hmi_arquitectura_codesys.png)
+![HMI Vista Frontal implementado en CODESYS Visualization](images/hmi_codesys_actual.png)
