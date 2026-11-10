@@ -1,65 +1,78 @@
-# Sistema Automático y Gemelo Digital para Tendido y Plegado de Tela — Insuclínicos
+# Prototipo de Tendido y Plegado Automático de Tela — Insuclínicos
 
 **Universidad de La Sabana — Facultad de Ingeniería**  
-**Asignatura:** Automatización y Control de Procesos (2026-2)  
-**Equipo de Proyecto:** Santiago Martínez Rodríguez, Jorge Steven Doncel Bejarano, David Santiago Buendía Londoño, Esteban David Hernández Parra  
-**Empresa Beneficiaria:** Insuclínicos S.A.S. (NIT `900.039.711-2`, Bogotá D.C.)  
+**Asignatura:** Automatización y Control de Procesos (2026-2) — Chía, Colombia  
+**Autores:** Santiago Martínez Rodríguez, Jorge Steven Doncel Bejarano, David Santiago Buendía Londoño y Esteban David Hernández Parra  
+**Empresa de estudio:** Insuclínicos S.A.S. (`NIT 900.039.711-2`)  
+**Presentación Pitch (Google Slides):** 👉 **[Abrir Presentación del Proyecto](https://docs.google.com/presentation/d/11WZ_Zf2Y2pb5ZqilpSzZr3aeZtRkJzwEJxSZrB2HEPU/edit?usp=sharing)**
+
+> **⚠️ Declaración de Alcance Real y Estado de Validación**  
+> Este proyecto documenta el levantamiento en planta, el diseño de ingeniería, la arquitectura modular de control, el montaje físico preliminar de componentes (**CAPEX reportado: `304.000 COP`**) y el software desarrollado (`Arduino UNO`, declaración `PLC_PRG`, 29 redes Ladder y diseño de lienzo HMI en `CODESYS V3.5`).  
+> **Aunque se intentó ejecutar la implementación completa, la implementación física integrada no funcionó durante las pruebas y, por esa razón, no se obtuvieron ensayos experimentales suficientes ni se completó el modelo/gemelo digital en operación en tiempo real.** No se reportan eficiencias, reducción de tiempos ni identificación experimental de planta como resultados logrados.
 
 ---
 
 ## 📑 Índice de la Wiki
 
-1. **[Contexto del Problema, Línea Base y Requerimientos (ISO/IEC/IEEE 29148)](1.-Contexto-y-Requerimientos-Insuclinicos)**
-2. **[Implementación en CODESYS V3.5: Declaración `PLC_PRG` y 29 Rungs Ladder](2.-Implementacion-CODESYS-y-Rungs-Ladder)**
-3. **[HMI Vista Frontal y Gemelo Digital en Tiempo Real](3.-HMI-Vista-Frontal-y-Gemelo-Digital)**
-4. **[Firmware Arduino UNO: Adquisición de Teclado Matricial 4x4 y LCD 16x2](4.-Firmware-Arduino-UNO-Teclado-y-LCD)**
-5. **[Antecedentes, Referencias IEEE y Declaración de Uso de IA](5.-Antecedentes-y-Referencias-IEEE)**
+* **[📊 Presentación del Proyecto (Google Slides)](https://docs.google.com/presentation/d/11WZ_Zf2Y2pb5ZqilpSzZr3aeZtRkJzwEJxSZrB2HEPU/edit?usp=sharing)**
+1. **[Contexto, Requerimientos y CAPEX Documentado (`304.000 COP`)](1.-Contexto-y-Requerimientos-Insuclinicos)**
+2. **[Implementación en CODESYS V3.5: Modelo Dinámico, `PLC_PRG` y 29 Rungs Ladder](2.-Implementacion-CODESYS-y-Rungs-Ladder)**
+3. **[HMI Vista Frontal y Estado Incompleto del Gemelo Digital](3.-HMI-Vista-Frontal-y-Gemelo-Digital)**
+4. **[Firmware Arduino UNO: Teclado Matricial 4×4 y LCD 16×2](4.-Firmware-Arduino-UNO-Teclado-y-LCD)**
+5. **[Antecedentes, Referencias IEEE y Declaración de IA](5.-Antecedentes-y-Referencias-IEEE)**
 
 ---
 
-## 1. Resumen Ejecutivo
+## 1. Resumen Técnico y Alcance Logrado
 
-En **Insuclínicos**, el tendido de tela previo al corte de prendas médicas desechables (*SS 27 g/m²* y *SMS 30 g/m²*) se realiza manualmente con tiempos entre **13,8 s y 57,6 s por pliegue**, generando variaciones de tensión, arrugas y merma de material. Para resolverlo se diseñó e implementó un **Producto Mínimo Viable (MVP)** junto con su **Gemelo Digital (IEC 61131-3 / ISO 23247)** compuesto por:
+En **Insuclínicos**, el tendido manual previo al corte presenta tiempos entre **13,8 s y 57,6 s por pliegue** y anchos de rollo de **2,10 a 2,17 m** (*cifras observadas en planta, no mediciones del prototipo*). Para abordar el problema se propuso un MVP a escala basado en cuatro rodillos (`10 cm` altura en R2, `4 cm` en R3 y `10 cm` en R4), regla móvil desplazada por motor paso a paso **NEMA 17**, mecanismo auxiliar de sujeción (`TT1 / TT2`), celda de carga **HX711** y **encoder incremental LPD3806**.
 
-* **Planta física a escala:** Estructura de 4 rodillos (`R1–R4`), regla móvil sobre corredera lineal accionada por motor paso a paso **NEMA 17**, doble actuador de sujeción (`TT1 / TT2` con puente H `HW-094`), celda de carga **HX711** en el rodillo tensor `R2`, y **encoder incremental LPD3806** para medición de longitud y velocidad de línea.
-* **Adquisición de consignas local:** Subsistema **Arduino UNO** con teclado matricial `4x4` y pantalla LCD `16x2` que envía las consignas al **ESP32** por UART (`9600 bps`, RX `GPIO 16`).
-* **Controlador lógico y Gemelo Digital:** Programa estructurado en **CODESYS Control Win V3 x64** (`PLC_PRG`) con **29 redes Ladder (`0a`–`14d`)** y visualización nativa **HMI Vista Frontal** sin imágenes externas, sincronizable con el **ESP32** vía **Modbus TCP**.
+| Lo que sí quedó construido / diseñado | Lo que no funcionó / quedó incompleto |
+| :--- | :--- |
+| Montaje físico preliminar de estructura, riel, rodillos, motor, celda y encoder (**304.000 COP**). | **La integración física del prototipo no funcionó** en operación continua ni permitió pruebas completas. |
+| Firmware modular en **Arduino UNO** (teclado `4×4` + LCD `16×2`) y declaración IEC 61131-3 **`PLC_PRG`** + **29 Rungs Ladder**. | **El gemelo digital (RF-07) no se completó** en sincronización bidireccional en vivo por depender del hardware funcional. |
+| Lienzo gráfico **HMI Vista Frontal** en `CODESYS Visualization` y modelo preliminar ilustrativo. | Sin identificación experimental de planta, sin calibración verificada ni sintonización real del lazo PID. |
 
-| Vista General del Prototipo Físico | Vista Superior de Instrumentación |
+| Montaje Físico Preliminar (Vista General) | Montaje Físico Preliminar (Vista Superior) |
 | :---: | :---: |
 | ![Prototipo físico en perspectiva](images/prototipo_real.jpg) | ![Vista superior de rodillos, regla, encoder y electrónica](images/prototipo_superior.jpg) |
 
 ---
 
-## 2. Arquitectura Hardware–Software del Sistema
+## 2. Arquitectura Funcional y Secuencia de Estados (UML)
 
 ```mermaid
 flowchart LR
-    A["Operario<br/>Teclado 4x4 + LCD 16x2"] -->|"UART 9600 bps"| B["Arduino UNO"]
-    B -->|"TX -> RX GPIO 16"| C["ESP32<br/>Pasarela Modbus TCP"]
-    S["Sensores<br/>HX711 (32/33)<br/>Encoder LPD3806 (34/35)<br/>Start (36) / Paro NC (39)"] --> C
-    C <-->|"Modbus TCP (Puerto 502)"| D["CODESYS V3.5<br/>PLC_PRG (Ladder LD)"]
-    C -->|"PWM/Step/Dir & HW-094"| M["Actuadores<br/>NEMA 17 (25,26,27)<br/>TT1 (14/13) y TT2 (17/18)"]
-    D <-->|"Variables HMI"| H["HMI Vista Frontal<br/>CODESYS Visualization"]
+    OP["Operario<br/>Longitud, pliegues<br/>(Teclado 4x4 + LCD)"] -->|"Consignas UART 9600"| SEQ["Secuencia y trayectoria<br/>(CODESYS PLC_PRG)<br/>vc(t) = min{vperfil, vlim}"]
+    SEQ -->|"Comandos STEP/DIR/EN"| DRV["Driver y motor paso a paso<br/>(NEMA 17)"]
+    DRV --> MEC["Regla, tela, rodillos<br/>y sujeción (TT1/TT2)"]
+    MEC --> SEN["Celda de carga (HX711)<br/>y Encoder (LPD3806)"]
+    SEN -->|"Realimentación propuesta"| SUP["Supervisor PI/PID<br/>propuesto"]
+    SUP -->|"vlim(t)"| SEQ
 ```
 
-### Mapeo Rápido de Hardware (ESP32 ↔ `PLC_PRG`)
-
-| Componente / Señal | Pines Físicos ESP32 | Variable en `PLC_PRG` | Función |
-| :--- | :--- | :--- | :--- |
-| Motor paso a paso `NEMA 17` | `GPIO 25` (`STEP`), `26` (`DIR`), `27` (`ENABLE`) | `rVelComandada`, `xNEMA_Dir_GPIO26`, `xNEMA_Enable_GPIO27` | Avance y retorno de la regla móvil |
-| Celda de carga `HX711` | `GPIO 32` (`DT`), `GPIO 33` (`SCK`) | `rTensionFiltrada`, `xCeldaCargaOK` | Medición de tensión en Rodillo 2 |
-| Encoder `LPD3806` | `GPIO 34` (`A`), `GPIO 35` (`B`) | `rVelocidadLinea`, `rPosicionRegla`, `xEncoderOK` | Velocidad de línea y desplazamiento |
-| Pulsador `START` / Paro `NC` | `GPIO 36` (`NO`), `GPIO 39` (`NC`) | `xStart_GPIO36`, `xParoNC_GPIO39` | Arranque y parada física de emergencia |
-| Motores sujeción `TT1` / `TT2` (`HW-094`) | `GPIO 14/13` (`TT1`), `17/18` (`TT2`) | `xTT1_IN1_GPIO14`, `xTT1_IN2_GPIO13`, `xTT2_IN3_GPIO17`, `xTT2_IN4_GPIO18` | Pinzado y liberación de la tela |
-| Interfaz Arduino UNO (`Teclado + LCD`) | `GPIO 16` (`RX`) | `iTeclado_GPIO16` | Recepción serial de consignas |
+**Secuencia de estados prevista (UML):** `Preparar (Estado 0)` → `Verificar (Estado 10)` → `Avanzar (Estado 20)` → `Detener` → `Cambiar sujeción (Estado 30 Liberar / 50 Sujetar)` → `Retornar (Estado 40)` → `Contar (Estado 60)` *(si restan pliegues vuelve a Avanzar; si completa)* → `Finalizar (Estado 70)`.
 
 ---
 
-## 3. Vista Previa del HMI y Lógica de Control
+## 3. Modelo Dinámico Preliminar y Estrategia de Control
 
-* En **[Implementación CODESYS y Rungs Ladder](2.-Implementacion-CODESYS-y-Rungs-Ladder)** se encuentran la declaración completa `PLC_PRG` y las **29 redes Ladder (`0a`–`14d`)** documentadas paso a paso en Markdown.
-* En **[HMI Vista Frontal y Gemelo Digital](3.-HMI-Vista-Frontal-y-Gemelo-Digital)** se detallan los enlaces de botones, animaciones y lecturas en tiempo real dentro de `Visualization`.
-* En **[Firmware Arduino UNO](4.-Firmware-Arduino-UNO-Teclado-y-LCD)** se encuentra el código completo del nodo de teclado `4x4` y pantalla `LCD 16x2`.
+Para pequeñas deformaciones del tramo de tela entre rodillos y regla móvil se propuso el modelo linealizado preliminar:
+
+$$\frac{dT}{dt} = \frac{EA}{L}\,(v_r - v_f)$$
+
+Bajo la hipótesis ilustrativa de tela retenida ($EA = 600\text{ N}$, $L = 0{,}50\text{ m}$, ganancia unitaria de motor y $\tau = 0{,}20\text{ s}$ — *supuestos teóricos de modelado, no mediciones reales del prototipo*), se obtiene la función de transferencia ilustrativa:
+
+$$G_{\text{ej}}(s) = \frac{1200}{s\,(0{,}20s + 1)}$$
+
+Con asignación ilustrativa de polos en $s = -2$ ($K_p = 0{,}002$, $K_i \approx 0{,}001333$, $K_d \approx 0{,}0001667$, **no sintonizadas ni validadas en máquina**). Como estrategia de supervisión para proteger la tela sin alterar la distancia programada del pliegue, se planteó limitar la velocidad comandada (`Rung 4b — MIN`):
+
+$$v_c(t) = \min\{v_{\text{perfil}}(t),\; v_{\lim}(t)\}$$
+
+---
+
+## 4. Diseño del Lienzo HMI Vista Frontal (Estado Preliminar)
+
+El lienzo visual se estructuró en `CODESYS Visualization` con figuras geométricas nativas. Debido a que el prototipo físico no operó de forma integrada, esta interfaz quedó únicamente a nivel de **diseño preliminar de visualización**, sin enlace operativo completado contra la planta real:
 
 ![HMI Vista Frontal implementado en CODESYS Visualization](images/hmi_codesys_actual.png)
